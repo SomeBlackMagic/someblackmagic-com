@@ -149,6 +149,7 @@ const CSS = `
   .article-body h2 { font-size: 1.4rem; }
   .article-body h3 { font-size: 1.15rem; }
   .article-body p { margin: 1rem 0; }
+  .article-body a { overflow-wrap: anywhere; }
   .article-body ul,.article-body ol { margin: 1rem 0 1rem 1.5rem; }
   .article-body li { margin: 0.3rem 0; }
   .article-body blockquote {
@@ -166,6 +167,10 @@ const CSS = `
   }
   .article-body pre code { background: none; border: none; padding: 0; font-size: 0.875rem; }
   .article-body img { max-width: 100%; border-radius: 6px; margin: 1.5rem 0; }
+  .article-body table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.9rem; }
+  .article-body th,.article-body td { border: 1px solid var(--border); padding: 0.4rem 0.8rem; text-align: left; }
+  .article-body th[align=right],.article-body td[align=right] { text-align: right; }
+  .article-body th { background: var(--surface); font-weight: 600; }
   .article-body hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
   .back-link { margin-bottom: 2rem; display: inline-block; color: var(--muted); font-size: 0.875rem; }
   .back-link:hover { color: var(--text); text-decoration: none; }
