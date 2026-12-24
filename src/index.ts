@@ -3,7 +3,8 @@ import { marked } from 'marked'
 import { posts } from './posts-data'
 import { LOCALES, LOCALE_SET, detectLocale, type Locale } from './locales'
 import { CATEGORY_SLUGS, CATEGORY_SLUG_SET, getCategory } from './categories'
-import { renderHome, renderCategory, renderPost, renderAbout, render404, type GiscusConfig } from './template'
+import { countTags, tagPath } from './tags'
+import { renderHome, renderCategory, renderTags, renderTag, renderPost, renderAbout, render404, type GiscusConfig } from './template'
 
 const SITE_URL = 'https://someblackmagic.com'
 
@@ -42,6 +43,10 @@ app.get('/sitemap.xml', (c) => {
     for (const cat of CATEGORY_SLUGS) {
       urls.push(`${SITE_URL}/${locale}/${cat}`)
     }
+    urls.push(`${SITE_URL}/${locale}/tags`)
+    for (const { tag } of countTags(posts.filter(p => p.locale === locale))) {
+      urls.push(`${SITE_URL}${tagPath(locale, tag)}`)
+    }
   }
 
   for (const post of posts) {
@@ -70,6 +75,24 @@ app.get('/:locale/about', (c) => {
   const locale = parseLocale(c.req.param('locale'))
   if (!locale) return c.html(render404('en'), 404)
   return c.html(renderAbout(locale, c.req.path))
+})
+
+// Tag routes must stay above the category routes, which would otherwise match "tags"
+app.get('/:locale/tags', (c) => {
+  const locale = parseLocale(c.req.param('locale'))
+  if (!locale) return c.html(render404('en'), 404)
+  return c.html(renderTags(locale, countTags(posts.filter(p => p.locale === locale))))
+})
+
+app.get('/:locale/tags/:tag', (c) => {
+  const locale = parseLocale(c.req.param('locale'))
+  if (!locale) return c.html(render404('en'), 404)
+  const tag = c.req.param('tag')
+  const tagged = posts.filter(p => p.tags.includes(tag))
+  const tagPosts = tagged.filter(p => p.locale === locale)
+  if (tagPosts.length === 0) return c.html(render404(locale), 404)
+  const other = LOCALES.find(l => l !== locale && tagged.some(p => p.locale === l))
+  return c.html(renderTag(locale, tag, tagPosts, other ? tagPath(other, tag) : null))
 })
 
 app.get('/:locale/:category', (c) => {

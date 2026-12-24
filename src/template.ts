@@ -2,6 +2,7 @@ import type { Post } from './posts-data'
 import type { Locale } from './locales'
 import { i18n, switchLocaleUrl, LANG_CODE } from './locales'
 import { getCategories, type Category } from './categories'
+import { tagPath, type TagCount } from './tags'
 
 export interface GiscusConfig {
   repo: string
@@ -110,6 +111,8 @@ const CSS = `
     font-size: 0.75rem; font-weight: 600; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem;
   }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .section-head a { font-size: 0.85rem; }
   .post-list { display: flex; flex-direction: column; }
   .post-item { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
   .post-item:first-child { border-top: 1px solid var(--border); }
@@ -125,6 +128,10 @@ const CSS = `
     background: var(--surface); color: var(--muted); border: 1px solid var(--border);
     border-radius: 4px; padding: 0.1rem 0.5rem; font-size: 0.75rem;
   }
+  a.tag:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tag-cloud .tag { font-size: 0.9rem; padding: 0.3rem 0.75rem; }
+  .tag-count { color: var(--accent); margin-left: 0.35rem; }
   .post-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
   .post-title a { color: var(--text); }
   .post-title a:hover { color: var(--accent); text-decoration: none; }
@@ -302,7 +309,10 @@ export function renderHome(locale: Locale, localePosts: Post[]): string {
           <p class="page-desc">${t.siteDescription}</p>
         </div>
         <div class="category-grid">${grid}</div>
-        <p class="section-title">${t.recentPosts}</p>
+        <div class="section-head">
+          <p class="section-title">${t.recentPosts}</p>
+          <a href="/${locale}/tags">${t.allTags}</a>
+        </div>
         <div class="post-list">${recentItems}</div>
       </div>
     </main>`
@@ -335,6 +345,53 @@ export function renderCategory(locale: Locale, cat: Category, catPosts: Post[], 
   })
 }
 
+export function renderTags(locale: Locale, tags: TagCount[]): string {
+  const t = i18n[locale]
+  const items = tags.length === 0
+    ? `<p class="empty">${t.noPostsYet}</p>`
+    : tags.map(({ tag, count }) =>
+        `<a href="${tagPath(locale, tag)}" class="tag">${escHtml(tag)}<span class="tag-count">${count}</span></a>`,
+      ).join('')
+
+  const html = `
+    <main>
+      <div class="container">
+        <div class="page-header">
+          <h1 class="page-title">${t.tags}</h1>
+          <p class="page-desc">${t.tagsDescription}</p>
+        </div>
+        <div class="tag-cloud">${items}</div>
+      </div>
+    </main>`
+
+  return layout(locale, `${t.tags} — SomeBlackMagic`, html, {
+    path: `/${locale}/tags`,
+    altPath: `/${otherLocale(locale)}/tags`,
+    description: t.tagsDescription,
+  })
+}
+
+export function renderTag(locale: Locale, tag: string, tagPosts: Post[], altPath: string | null): string {
+  const t = i18n[locale]
+  const html = `
+    <main>
+      <div class="container">
+        <a href="/${locale}/tags" class="back-link">← ${t.allTags}</a>
+        <div class="page-header">
+          <h1 class="page-title">${escHtml(tag)}</h1>
+          <p class="page-desc">${t.postsCount(tagPosts.length)}</p>
+        </div>
+        <div class="post-list">${tagPosts.map(p => postItem(p, locale, true)).join('')}</div>
+      </div>
+    </main>`
+
+  return layout(locale, `${tag} — SomeBlackMagic`, html, {
+    path: tagPath(locale, tag),
+    altPath,
+    description: t.taggedPosts(tag),
+  })
+}
+
 export function renderPost(
   locale: Locale,
   post: Post,
@@ -353,7 +410,7 @@ export function renderPost(
           <div class="article-meta">
             <time>${post.date}</time>
             <a href="/${locale}/${post.category}" class="post-category-badge">${escHtml(cat.name)}</a>
-            ${post.tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('')}
+            ${tagLinks(post.tags, locale)}
           </div>
         </header>
         <div class="article-body">${bodyHtml}</div>
@@ -406,6 +463,10 @@ export function render404(locale: Locale): string {
   return layout(locale, `${t.notFound} — SomeBlackMagic`, html, { path: null, altPath: null, noindex: true })
 }
 
+function tagLinks(tags: string[], locale: Locale): string {
+  return tags.map(tag => `<a href="${tagPath(locale, tag)}" class="tag">${escHtml(tag)}</a>`).join('')
+}
+
 function postItem(p: Post, locale: Locale, showCategory: boolean): string {
   const categories = getCategories(locale)
   const cat = categories.find(c => c.slug === p.category)
@@ -417,7 +478,7 @@ function postItem(p: Post, locale: Locale, showCategory: boolean): string {
       <div class="post-item-meta">
         <time class="post-date">${p.date}</time>
         ${catBadge}
-        ${p.tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('')}
+        ${tagLinks(p.tags, locale)}
       </div>
       <h2 class="post-title"><a href="/${locale}/${p.category}/${p.slug}">${escHtml(p.title)}</a></h2>
       ${p.description ? `<p class="post-desc">${escHtml(p.description)}</p>` : ''}

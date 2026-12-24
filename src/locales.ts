@@ -16,6 +16,10 @@ interface I18n {
   htmlLang: string
   home: string
   about: string
+  tags: string
+  tagsDescription: string
+  allTags: string
+  taggedPosts: (tag: string) => string
   recentPosts: string
   noPostsYet: string
   poweredBy: string
@@ -33,6 +37,10 @@ export const i18n: Record<Locale, I18n> = {
     htmlLang: 'en',
     home: 'Home',
     about: 'About',
+    tags: 'Tags',
+    tagsDescription: 'All posts by tag.',
+    allTags: 'All tags',
+    taggedPosts: (tag) => `Posts tagged “${tag}”.`,
     recentPosts: 'Recent posts',
     noPostsYet: 'No posts yet.',
     poweredBy: 'Powered by Cloudflare Workers',
@@ -48,6 +56,10 @@ export const i18n: Record<Locale, I18n> = {
     htmlLang: 'uk',
     home: 'Головна',
     about: 'Про мене',
+    tags: 'Теги',
+    tagsDescription: 'Усі пости за тегами.',
+    allTags: 'Усі теги',
+    taggedPosts: (tag) => `Пости з тегом «${tag}».`,
     recentPosts: 'Останні пости',
     noPostsYet: 'Постів ще немає.',
     poweredBy: 'Працює на Cloudflare Workers',

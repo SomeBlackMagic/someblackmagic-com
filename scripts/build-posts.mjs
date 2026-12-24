@@ -47,7 +47,7 @@ for (const locale of VALID_LOCALES) {
         title: meta.title ?? slug,
         date: meta.date ?? '',
         description: meta.description ?? '',
-        tags: meta.tags ? meta.tags.split(',').map(t => t.trim()) : [],
+        tags: meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
         content: body,
       })
     }

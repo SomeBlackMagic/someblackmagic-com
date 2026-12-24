@@ -8,7 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 # which call wrangler directly without `npm run build`.
 [build]
 command = "npm run build"
-watch_dir = ["content", "scripts", "src/categories.ts", "src/index.ts", "src/locales.ts", "src/template.ts", "public/favicon.svg"]
+watch_dir = ["content", "scripts", "src/categories.ts", "src/index.ts", "src/locales.ts", "src/tags.ts", "src/template.ts", "public/favicon.svg"]
 
 [assets]
 directory = "./public"
