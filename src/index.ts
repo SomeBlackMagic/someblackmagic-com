@@ -4,7 +4,7 @@ import { posts } from './posts-data'
 import { LOCALES, LOCALE_SET, detectLocale, type Locale } from './locales'
 import { CATEGORY_SLUGS, CATEGORY_SLUG_SET, getCategory } from './categories'
 import { countTags, tagPath } from './tags'
-import { renderHome, renderCategory, renderTags, renderTag, renderPost, renderAbout, render404, type GiscusConfig } from './template'
+import { renderHome, renderCategory, renderTags, renderTag, renderPost, renderAbout, render404, gtmSnippet, type GiscusConfig } from './template'
 
 const SITE_URL = 'https://someblackmagic.com'
 
@@ -13,6 +13,7 @@ type Bindings = {
   GISCUS_REPO_ID?: string
   GISCUS_CATEGORY?: string
   GISCUS_CATEGORY_ID?: string
+  GTM_CONTAINER_ID?: string
 }
 
 function giscusConfig(env: Bindings): GiscusConfig | null {
@@ -22,6 +23,17 @@ function giscusConfig(env: Bindings): GiscusConfig | null {
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+// Google Tag Manager on every HTML page, including 404s. Off unless a valid container id is configured.
+app.use('*', async (c, next) => {
+  await next()
+  const id = c.env.GTM_CONTAINER_ID
+  if (!id || !/^GTM-[A-Z0-9]+$/.test(id)) return
+  if (!c.res.headers.get('Content-Type')?.startsWith('text/html')) return
+  c.res = new HTMLRewriter()
+    .on('head', { element: (head) => { head.append(gtmSnippet(id), { html: true }) } })
+    .transform(c.res)
+})
 
 // Root: detect locale and redirect
 app.get('/', (c) => {

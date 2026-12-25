@@ -35,6 +35,17 @@ function giscusWidget(locale: Locale, giscus: GiscusConfig | null): string {
   </section>`
 }
 
+/** Google Tag Manager container. The id must already be validated by the caller. */
+export function gtmSnippet(id: string): string {
+  return `  <script async src="https://www.googletagmanager.com/gtm.js?id=${id}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+`
+}
+
 const CSS = `
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {

@@ -20,6 +20,9 @@ GISCUS_REPO = "SomeBlackMagic/someblackmagic-com"
 GISCUS_REPO_ID = "R_kgDOUJ8TAw"
 GISCUS_CATEGORY = "General"
 GISCUS_CATEGORY_ID = "DIC_kwDOUJ8TA84DElv2"
+# Google Tag Manager container, public as well. Tags (GA4 etc.) are set up in GTM itself.
+# Tag Manager is off while this is empty.
+GTM_CONTAINER_ID = "GTM-PTD6W7H7"
 
 [observability]
 enabled = true
